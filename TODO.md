@@ -8,7 +8,7 @@
 - [x] Message
 - [x] DistributionMessage
 - [x] ControlMessage
-- [ ] ControlResponse
+- [x] ControlResponse
 
 ## common/protocol
 - [ ] ProtocolHeader
