@@ -1,10 +1,9 @@
 package pc.common.model;
 
-import java.awt.TrayIcon.MessageType;
-
+import pc.common.model.enums.MessageType;
 import pc.common.model.enums.EncodingType;
 
-public class Message {
+public abstract class Message {
 	
 	private MessageType type;
 	private int serverId;
