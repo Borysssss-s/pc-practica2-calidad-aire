@@ -12,8 +12,8 @@
 
 ## common/protocol
 - [x] ProtocolHeader
-- [ ] PacketBuilder
-- [ ] PacketParser
+- [x] PacketBuilder
+- [x] PacketParser
 
 ## common/validation
 - [ ] XMLValidator
