@@ -21,10 +21,10 @@
 - [x] control.xsd
 
 ## common/serialization
-- [] MessageSerializer
-- [] XMLSerializer
-- [] JSONSerializer
-- [] SerializerFactory
+- [x] MessageSerializer
+- [x] XMLSerializer
+- [x] JSONSerializer
+- [x] SerializerFactory
 
 ## server
 - [] ServerState
