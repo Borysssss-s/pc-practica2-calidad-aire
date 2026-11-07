@@ -11,7 +11,7 @@
 - [x] ControlResponse
 
 ## common/protocol
-- [ ] ProtocolHeader
+- [x] ProtocolHeader
 - [ ] PacketBuilder
 - [ ] PacketParser
 
