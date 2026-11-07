@@ -16,9 +16,9 @@
 - [x] PacketParser
 
 ## common/validation
-- [ ] XMLValidator
-- [ ] distribution.xsd
-- [ ] control.xsd
+- [x] XMLValidator
+- [x] distribution.xsd
+- [x] control.xsd
 
 ## common/serialization
 - [] MessageSerializer
