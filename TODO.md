@@ -33,6 +33,6 @@
 - [x] Server
 
 ## client
-- [] BroadcastReceiver
-- [] ControlSender
-- [] Client
+- [x] BroadcastReceiver
+- [x] ControlSender
+- [x] Client
