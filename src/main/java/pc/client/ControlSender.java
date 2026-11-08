@@ -1,5 +1,77 @@
 package pc.client;
 
-public class ControlSender {
+import java.io.IOException;
 
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.SocketTimeoutException;
+import java.net.InetAddress;
+
+import java.util.Map;
+import java.util.logging.Logger;
+
+import pc.common.model.ControlMessage;
+import pc.common.model.ControlResponse;
+import pc.common.model.enums.ControlType;
+import pc.common.model.enums.EncodingType;
+
+import pc.common.protocol.PacketBuilder;
+import pc.common.protocol.PacketParser;
+import pc.common.protocol.ProtocolHeader;
+
+import pc.common.serialization.MessageSerializer;
+import pc.common.serialization.SerializerFactory;
+
+public class ControlSender {
+	
+	private static final int BUFFER_SIZE = 4096;
+	private static final int TIMEOUT_MS = 5000;
+	private static final Logger logger = Logger.getLogger(ControlSender.class.getName());
+	
+	private final String clientIp;
+	private final int clientPort;
+	private final EncodingType encoding;
+	
+	public ControlSender(String clientIp, int clientPort, EncodingType encoding) {
+		this.clientIp = clientIp;
+		this.clientPort = clientPort;
+		this.encoding = encoding;
+	}
+	
+	public ControlResponse send(String serverIp, int serverPort, int serverId, ControlType controlType, Map<String, String> parameters) {
+		try (DatagramSocket socket = new DatagramSocket(clientPort)) {
+			socket.setSoTimeout(TIMEOUT_MS);
+			
+			ControlMessage msg = new ControlMessage(serverId, encoding, controlType, clientIp, clientPort);
+			parameters.forEach(msg::addParameter);
+			
+			MessageSerializer serializer = SerializerFactory.getSerializer(encoding);
+			ProtocolHeader header = new ProtocolHeader(msg.getType(), encoding, serverId, serverPort);
+			String payload = serializer.serialize(msg);
+			byte[] data = PacketBuilder.build(header, payload);
+			
+			DatagramPacket packet = new DatagramPacket(data, data.length, InetAddress.getByName(serverIp), serverPort);
+			socket.send(packet);
+			
+			logger.info("[Client] Control sent to server " + serverId + ": " + controlType);
+			
+			byte[] buf = new byte[BUFFER_SIZE];
+			DatagramPacket response = new DatagramPacket(buf, buf.length);
+			socket.receive(response);
+			
+			PacketParser parser = PacketParser.parse(response.getData());
+			MessageSerializer respSerial = SerializerFactory.getSerializer(parser.getHeader().getEncoding());
+			ControlResponse resp = (ControlResponse) respSerial.deserialize(parser.getPayload(), ControlResponse.class);
+			
+			logger.info("[Client] Response received: " + resp);
+			return resp;
+			
+		} catch (SocketTimeoutException e) {
+			logger.warning("Control response timeout for server " + serverId);
+			return new ControlResponse(serverId, encoding, false, "Timeout: no response from server");
+		} catch (IOException e) {
+			logger.severe("Error sending control message: " + e.getMessage());
+			return new ControlResponse(serverId, encoding, false, "Error: " + e.getMessage());
+		}
+	}
 }
