@@ -27,10 +27,10 @@
 - [x] SerializerFactory
 
 ## server
-- [] ServerState
-- [] BroadcastSender
-- [] ControlReceiver
-- [] Server
+- [x] ServerState
+- [x] BroadcastSender
+- [x] ControlReceiver
+- [x] Server
 
 ## client
 - [] BroadcastReceiver
