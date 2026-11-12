@@ -33,23 +33,28 @@ public class Client {
 			scanner.nextLine();
 			receiver.pauseDisplay();
 			
+			boolean exit = false;
 			try {
 				printMenu();
 				String input = scanner.nextLine().trim();
 				
 				if (input.equals("0")) {
-					logger.info("Client shutting down.");
-					break;
+					exit = true;
+				} else {
+					handleInput(input, sender, scanner);
 				}
-				
-				handleInput(input, sender, scanner);
-				
 			} finally {
-				receiver.resumeDisplay();
+				if (!exit) {
+					receiver.resumeDisplay();
+				}
+			}
+			
+			if (exit) {
+				logger.info("Client shutting down.");
+				break;
 			}
 			
 		}
-		
 		scanner.close();
 	}
 	

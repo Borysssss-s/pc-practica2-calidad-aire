@@ -4,10 +4,13 @@ import pc.common.model.enums.EncodingType;
 
 public class ServerState {
 	
-	private volatile EncodingType encoding;
-	private volatile int freqHz;
-	private volatile boolean active;
-	private volatile String serverIp;
+	private static final int MIN_FREQ_HZ = 1;
+	public static final int MAX_FREQ_HZ = 10;
+	
+	private EncodingType encoding;
+	private int freqHz;
+	private boolean active;
+	private String serverIp;
 	private final int serverId;
 	private final int controlPort;
 	
@@ -50,6 +53,9 @@ public class ServerState {
 	}
 
 	public synchronized void setFreqHz(int freqHz) {
+		if (freqHz < MIN_FREQ_HZ || freqHz > MAX_FREQ_HZ) {
+			throw new IllegalArgumentException("Frequency must be between " + MIN_FREQ_HZ + " and " + MAX_FREQ_HZ + " Hz.");
+		}
 		this.freqHz = freqHz;
 	}
 
@@ -60,5 +66,10 @@ public class ServerState {
 	@Override
 	public String toString() {
 		return "Server " + serverId + " [" + encoding + "] " + freqHz + "Hz active=" + active;
+	}
+	
+	public synchronized boolean toggleActive() {
+	    active = !active;
+	    return active;
 	}
 }

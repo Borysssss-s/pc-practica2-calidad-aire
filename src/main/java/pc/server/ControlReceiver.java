@@ -59,6 +59,7 @@ public class ControlReceiver extends Thread {
 			if (header.getEncoding() == EncodingType.XML) {
 				if (!validator.validateControl(payload)) {
 					logger.warning("Control message XML validation failed");
+					sendResponse(socket, packet, new ControlResponse(state.getServerId(), state.getEncoding(), false, "Invalid control message: XML validation failed"));
 					return;
 				}
 			}
@@ -88,8 +89,8 @@ public class ControlReceiver extends Thread {
 					state.setFreqHz(freq);
 					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Frequency changed to " + freq + " Hz");
 				case TOGGLE_ACTIVE:
-					state.setActive(!state.isActive());
-					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Server active: " + state.isActive());
+					boolean nowActive = state.toggleActive();
+					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Server active: " + nowActive);
 				case CHANGE_UNITS:
 					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Units change requested");
 				default:

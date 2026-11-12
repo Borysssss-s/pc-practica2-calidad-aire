@@ -2,8 +2,8 @@ package pc.client;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.logging.Logger;
 
 import pc.common.model.DistributionMessage;
@@ -21,12 +21,15 @@ public class BroadcastReceiver extends Thread {
 	private static final int BROADCAST_PORT = 9876;
 	private static final int BUFFER_SIZE = 4096;
 	
+	private static final int MAX_PENDING = 50;
+	
 	private static final Logger logger = Logger.getLogger(BroadcastReceiver.class.getName());
 	
 	private final XMLValidator validator;
 	
 	private final Object displayLock = new Object();
-	private final List<String> pending = new ArrayList<>();
+	private final Deque<String> pending = new ArrayDeque<>();
+	private int dropped = 0;
 	private boolean paused = false;
 	
 	public BroadcastReceiver() throws Exception {
@@ -85,6 +88,11 @@ public class BroadcastReceiver extends Thread {
 	
 	public void resumeDisplay() {
 		synchronized(displayLock) {
+			if (dropped > 0) {
+			    System.out.println("\n--- " + dropped + " older frames not shown (saved in data/) ---");
+			    dropped = 0;
+			}
+			
 			if (!pending.isEmpty()) {
 				System.out.println("\n--- " + pending.size() + " frames received while menu was open ---");
 				pending.forEach(System.out::println);
@@ -98,7 +106,11 @@ public class BroadcastReceiver extends Thread {
 	private void display(String text) {
 		synchronized(displayLock) {
 			if (paused) {
-				pending.add(text);
+				if (pending.size() >= MAX_PENDING) {
+					pending.pollFirst();
+					dropped++;
+				}
+				pending.addLast(text);
 			} else {
 				System.out.println(text);
 			}
