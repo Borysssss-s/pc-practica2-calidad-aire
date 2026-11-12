@@ -1,7 +1,5 @@
 package pc.client;
 
-import java.io.IOException;
-
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.SocketTimeoutException;
@@ -69,7 +67,7 @@ public class ControlSender {
 		} catch (SocketTimeoutException e) {
 			logger.warning("Control response timeout for server " + serverId);
 			return new ControlResponse(serverId, encoding, false, "Timeout: no response from server");
-		} catch (IOException e) {
+		} catch (Exception e) {
 			logger.severe("Error sending control message: " + e.getMessage());
 			return new ControlResponse(serverId, encoding, false, "Error: " + e.getMessage());
 		}

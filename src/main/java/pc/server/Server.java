@@ -45,7 +45,7 @@ public class Server {
 		
 		switch (serverId) {
 			case 1:
-				variables.add(new SensorVariable("temperatura", 20.0 + Math.random() * 15, "ºC"));
+				variables.add(new SensorVariable("temperatura", 20.0 + Math.random() * 15, "°C"));
 				variables.add(new SensorVariable("humedad", 40.0 + Math.random() * 40, "%"));
 				variables.add(new SensorVariable("presion", 1000.0 + Math.random() * 20, "hPa"));
 				break;

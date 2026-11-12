@@ -1,8 +1,5 @@
 package pc.client;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.logging.Logger;
@@ -13,13 +10,13 @@ import pc.common.protocol.PacketParser;
 import pc.common.protocol.ProtocolHeader;
 import pc.common.serialization.MessageSerializer;
 import pc.common.serialization.SerializerFactory;
+import pc.common.storage.MessageStore;
 import pc.common.validation.XMLValidator;
 
 public class BroadcastReceiver extends Thread {
 	
 	private static final int BROADCAST_PORT = 9876;
 	private static final int BUFFER_SIZE = 4096;
-	private static final String DATA_DIR = "data/";
 	
 	private static final Logger logger = Logger.getLogger(BroadcastReceiver.class.getName());
 	
@@ -54,7 +51,7 @@ public class BroadcastReceiver extends Thread {
 			ProtocolHeader header = parser.getHeader();
 			String payload = parser.getPayload();
 			
-			saveToFile(payload, header.getEncoding(), header.getServerId());
+			MessageStore.save("client_srv" + header.getServerId(), payload , header.getEncoding());
 			
 			if (header.getEncoding() == EncodingType.XML) {
 				if (!validator.validateDistribution(payload)) {
@@ -71,20 +68,6 @@ public class BroadcastReceiver extends Thread {
 			
 		} catch (Exception e) {
 			logger.severe("Error handling broadcast packet: " + e.getMessage());
-		}
-	}
-	
-	private void saveToFile(String payload, EncodingType encoding, int serverId) {
-		String ext = encoding == EncodingType.XML ? ".xml" : ".json";
-		String filename = DATA_DIR + "client_srv" + serverId + "_" + System.currentTimeMillis() + ext;
-		
-		try {
-			new File(DATA_DIR).mkdirs();
-			try (FileWriter fw = new FileWriter(filename)) {
-				fw.write(payload);
-			}
-		} catch (IOException e) {
-			logger.warning("Could not save broadcast message to file: " + e.getMessage());
 		}
 	}
 }
