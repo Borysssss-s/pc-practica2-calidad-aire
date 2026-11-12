@@ -8,6 +8,8 @@ import java.net.InetAddress;
 import java.util.Map;
 import java.util.logging.Logger;
 
+import org.xml.sax.SAXException;
+
 import pc.common.model.ControlMessage;
 import pc.common.model.ControlResponse;
 import pc.common.model.enums.ControlType;
@@ -19,6 +21,8 @@ import pc.common.protocol.ProtocolHeader;
 
 import pc.common.serialization.MessageSerializer;
 import pc.common.serialization.SerializerFactory;
+import pc.common.storage.MessageStore;
+import pc.common.validation.XMLValidator;
 
 public class ControlSender {
 	
@@ -29,11 +33,13 @@ public class ControlSender {
 	private final String clientIp;
 	private final int clientPort;
 	private final EncodingType encoding;
+	private final XMLValidator validator;
 	
-	public ControlSender(String clientIp, int clientPort, EncodingType encoding) {
+	public ControlSender(String clientIp, int clientPort, EncodingType encoding) throws SAXException {
 		this.clientIp = clientIp;
 		this.clientPort = clientPort;
 		this.encoding = encoding;
+		this.validator = new XMLValidator();
 	}
 	
 	public ControlResponse send(String serverIp, int serverPort, int serverId, ControlType controlType, Map<String, String> parameters) {
@@ -58,8 +64,18 @@ public class ControlSender {
 			socket.receive(response);
 			
 			PacketParser parser = PacketParser.parse(response.getData(), response.getLength());
-			MessageSerializer respSerial = SerializerFactory.getSerializer(parser.getHeader().getEncoding());
-			ControlResponse resp = (ControlResponse) respSerial.deserialize(parser.getPayload(), ControlResponse.class);
+			ProtocolHeader replyHeader = parser.getHeader();
+			String replyPayload = parser.getPayload();
+			
+			MessageStore.save("client_resp_srv" + serverId, replyPayload, replyHeader.getEncoding());
+			
+			if (replyHeader.getEncoding() == EncodingType.XML && !validator.validateResponse(replyPayload)) {
+				logger.warning("Control response XML validation failed");
+				return new ControlResponse(serverId, encoding, false, "Invalid response: XML validation failed");
+			}
+			
+			MessageSerializer respSerial = SerializerFactory.getSerializer(replyHeader.getEncoding());
+			ControlResponse resp = (ControlResponse) respSerial.deserialize(replyPayload, ControlResponse.class);
 			
 			logger.info("[Client] Response received: " + resp);
 			return resp;
