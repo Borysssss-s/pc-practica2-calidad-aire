@@ -50,7 +50,7 @@ public class BroadcastReceiver extends Thread {
 	
 	private void handlePacket(DatagramPacket packet) {
 		try {
-			PacketParser parser = PacketParser.parse(packet.getData());
+			PacketParser parser = PacketParser.parse(packet.getData(), packet.getLength());
 			ProtocolHeader header = parser.getHeader();
 			String payload = parser.getPayload();
 			

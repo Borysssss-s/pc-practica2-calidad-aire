@@ -52,7 +52,7 @@ public class ControlReceiver extends Thread {
 	private void handlePacket(DatagramSocket socket, DatagramPacket packet) {
 		try {
 			byte[] data = packet.getData();
-			PacketParser parser = PacketParser.parse(data);
+			PacketParser parser = PacketParser.parse(packet.getData(), packet.getLength());
 			
 			ProtocolHeader header = parser.getHeader();
 			String payload = parser.getPayload();

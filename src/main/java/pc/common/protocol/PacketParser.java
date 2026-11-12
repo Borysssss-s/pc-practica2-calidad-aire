@@ -14,8 +14,8 @@ public class PacketParser {
 		this.payload = payload;
 	}
 	
-	public static PacketParser parse(byte[] data) {
-		String packet = new String(data, StandardCharsets.UTF_8);
+	public static PacketParser parse(byte[] data, int length) {
+		String packet = new String(data, 0, length, StandardCharsets.UTF_8);
 		int sep = packet.indexOf(SEP);
 		
 		if (sep == -1) {
