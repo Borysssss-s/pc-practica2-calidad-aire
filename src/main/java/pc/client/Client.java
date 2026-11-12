@@ -2,6 +2,7 @@ package pc.client;
 
 import java.net.InetAddress;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.logging.Logger;
@@ -18,6 +19,8 @@ public class Client {
 	private static final Logger logger = Logger.getLogger(Client.class.getName());
 	
 	public static void main(String[] args) throws Exception {
+		Locale.setDefault(Locale.ENGLISH);
+		
 		String clientIp = InetAddress.getLocalHost().getHostAddress();
 		
 		BroadcastReceiver receiver = new BroadcastReceiver();
