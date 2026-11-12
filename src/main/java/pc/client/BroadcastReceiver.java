@@ -2,9 +2,12 @@ package pc.client;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Logger;
 
 import pc.common.model.DistributionMessage;
+import pc.common.model.SensorVariable;
 import pc.common.model.enums.EncodingType;
 import pc.common.protocol.PacketParser;
 import pc.common.protocol.ProtocolHeader;
@@ -21,6 +24,10 @@ public class BroadcastReceiver extends Thread {
 	private static final Logger logger = Logger.getLogger(BroadcastReceiver.class.getName());
 	
 	private final XMLValidator validator;
+	
+	private final Object displayLock = new Object();
+	private final List<String> pending = new ArrayList<>();
+	private boolean paused = false;
 	
 	public BroadcastReceiver() throws Exception {
 		this.validator = new XMLValidator();
@@ -63,12 +70,49 @@ public class BroadcastReceiver extends Thread {
 			MessageSerializer serializer = SerializerFactory.getSerializer(header.getEncoding());
 			DistributionMessage msg = (DistributionMessage) serializer.deserialize(payload, DistributionMessage.class);
 			
-			System.out.println("\n--- Server " + msg.getServerId() + " [" + header.getEncoding() + "] ---");
-			msg.getVariables().forEach(v -> System.out.println(" " + v));
+			display(format(msg, header.getEncoding()));
 			
 		} catch (Exception e) {
 			logger.severe("Error handling broadcast packet: " + e.getMessage());
 		}
+	}
+	
+	public void pauseDisplay() {
+		synchronized(displayLock) {
+			paused = true;
+		}
+	}
+	
+	public void resumeDisplay() {
+		synchronized(displayLock) {
+			if (!pending.isEmpty()) {
+				System.out.println("\n--- " + pending.size() + " frames received while menu was open ---");
+				pending.forEach(System.out::println);
+				pending.clear();
+			}
+			
+			paused = false;
+		}
+	}
+	
+	private void display(String text) {
+		synchronized(displayLock) {
+			if (paused) {
+				pending.add(text);
+			} else {
+				System.out.println(text);
+			}
+		}
+	}
+	
+	private String format(DistributionMessage msg, EncodingType encoding) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("\n--- Server ").append(msg.getServerId()).append(" [").append(encoding).append("] ---");
+	    
+		for (SensorVariable v : msg.getVariables()) {
+	        sb.append("\n ").append(v);
+	    }
+	    return sb.toString();
 	}
 }
 

@@ -27,16 +27,27 @@ public class Client {
 		ControlSender sender = new ControlSender(clientIp, CLIENT_PORT, EncodingType.XML);
 		Scanner scanner = new Scanner(System.in);
 		
+		System.out.println("Receiving data. Press Enter to open the control menu.");
+		
 		while (true) {
-			printMenu();
-			String input = scanner.nextLine().trim();
+			scanner.nextLine();
+			receiver.pauseDisplay();
 			
-			if (input.equals("0")) {
-				logger.info("Client shutting down.");
-				break;
+			try {
+				printMenu();
+				String input = scanner.nextLine().trim();
+				
+				if (input.equals("0")) {
+					logger.info("Client shutting down.");
+					break;
+				}
+				
+				handleInput(input, sender, scanner);
+				
+			} finally {
+				receiver.resumeDisplay();
 			}
 			
-			handleInput(input, sender, scanner);
 		}
 		
 		scanner.close();
@@ -49,17 +60,26 @@ public class Client {
         System.out.println("3. Toggle active");
         System.out.println("4. Change units");
         System.out.println("0. Exit");
+        System.out.println("Any other key. Cancel");
         System.out.print("Option: ");
 	}
 	
-	private static void handleInput(String input, ControlSender sender, Scanner scanner) throws Exception {
-		System.out.print("ServerID (1-3): ");
-		int serverId = Integer.parseInt(scanner.nextLine().trim());
+	private static void handleInput(String input, ControlSender sender, Scanner scanner) {
+		if (!input.matches("[1-4]")) {
+	        System.out.println("Cancelled.");
+	        return;
+	    }
+		
+		int serverId = readServerId(scanner);
+		if (serverId == -1) {
+			return;
+		}
+		
 		int serverPort = BASE_CONTROL_PORT + serverId - 1;
 		String serverIp = "127.0.0.1";
 		
 		Map<String, String> params = new HashMap<>();
-		ControlType type = null;
+		ControlType type;
 		
 		switch (input) {
 			case "1":
@@ -75,19 +95,31 @@ public class Client {
 			case "3":
 				type = ControlType.TOGGLE_ACTIVE;
 				break;
-			case "4":
+			default:
 				type = ControlType.CHANGE_UNITS;
 				System.out.print("Variable name: ");
 				params.put("variable", scanner.nextLine().trim());
 				System.out.print("New unit: ");
 				params.put("unit", scanner.nextLine().trim());
 				break;
-			default:
-				System.out.println("Unknown option.");
-				return;
 		}
 		
 		ControlResponse response = sender.send(serverIp, serverPort, serverId, type, params);
 		System.out.println("\nResponse: " + response);
+	}
+	
+	private static int readServerId(Scanner scanner) {
+		System.out.print("Server ID (1-3): ");
+		
+		try {
+			int id = Integer.parseInt(scanner.nextLine().trim());
+			if (id >= 1 && id <= 3) {
+				return id;
+			}
+		} catch (NumberFormatException e) {
+			// Se trata igual que un valor fuera de rango
+		}
+		System.out.println("Invalid server ID. Cancelled.");
+		return -1;
 	}
 }
