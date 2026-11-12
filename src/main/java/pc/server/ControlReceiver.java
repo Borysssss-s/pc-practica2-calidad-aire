@@ -85,7 +85,13 @@ public class ControlReceiver extends Thread {
 					state.setEncoding(enc);
 					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Encoding changed to " + enc); 
 				case CHANGE_FREQ:
-					int freq = Integer.parseInt(msg.getParameters().get("freq"));
+					int freq;
+					try {
+						freq = Integer.parseInt(msg.getParameters().get("freq"));
+						
+					} catch (NumberFormatException e) {
+						return new ControlResponse(state.getServerId(), state.getEncoding(), false, "Frequency must be an integer");
+					}
 					state.setFreqHz(freq);
 					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Frequency changed to " + freq + " Hz");
 				case TOGGLE_ACTIVE:
