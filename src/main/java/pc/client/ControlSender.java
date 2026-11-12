@@ -57,7 +57,7 @@ public class ControlSender {
 			DatagramPacket response = new DatagramPacket(buf, buf.length);
 			socket.receive(response);
 			
-			PacketParser parser = PacketParser.parse(response.getData(), packet.getLength());
+			PacketParser parser = PacketParser.parse(response.getData(), response.getLength());
 			MessageSerializer respSerial = SerializerFactory.getSerializer(parser.getHeader().getEncoding());
 			ControlResponse resp = (ControlResponse) respSerial.deserialize(parser.getPayload(), ControlResponse.class);
 			
