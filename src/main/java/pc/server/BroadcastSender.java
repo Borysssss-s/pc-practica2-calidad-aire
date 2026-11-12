@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.logging.Logger;
 
 import pc.common.model.DistributionMessage;
-import pc.common.model.SensorVariable;
 import pc.common.model.enums.EncodingType;
 import pc.common.protocol.PacketBuilder;
 import pc.common.protocol.ProtocolHeader;
@@ -22,11 +21,11 @@ public class BroadcastSender  extends Thread {
 	private static final Logger logger = Logger.getLogger(BroadcastSender.class.getName());
 	
 	private final ServerState state;
-	private final List<SensorVariable> variables;
+	private final List<SensorSource> sources;
 	
-	public BroadcastSender(ServerState state, List<SensorVariable> variables) {
+	public BroadcastSender(ServerState state, List<SensorSource> sources) {
 		this.state = state;
-		this.variables = variables;
+		this.sources = sources;
 	}
 	
 	@Override
@@ -37,7 +36,13 @@ public class BroadcastSender  extends Thread {
 			
 			while (!Thread.interrupted()) {
 				if (state.isActive()) {
-					sendBroadcast(socket, broadcastAddress);
+					try {
+						sendBroadcast(socket, broadcastAddress);
+						
+					} catch (Exception e) {
+						logger.warning("Failed to send broadcast: " + e.getMessage());
+					}
+					
 				}
 				
 				Thread.sleep(1000 / state.getFreqHz());
@@ -55,8 +60,8 @@ public class BroadcastSender  extends Thread {
 		
 		DistributionMessage msg = new DistributionMessage(state.getServerId(), encoding, state.getServerIp(), state.getControlPort());
 		
-		for (SensorVariable v : variables) {
-			msg.addVariable(v);
+		for (SensorSource source : sources) {
+			msg.addVariable(source.read());
 		}
 		
 		ProtocolHeader header = new ProtocolHeader(msg.getType(), encoding, state.getServerId(), state.getControlPort());

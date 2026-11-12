@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.logging.Logger;
 
-import pc.common.model.SensorVariable;
-
 public class Server {
 	
 	private static final int BASE_CONTROL_PORT = 9877;
@@ -22,6 +20,12 @@ public class Server {
 		}
 		
 		int serverId = Integer.parseInt(args[0]);
+		
+		if (serverId < 1 || serverId > 3) {
+			System.err.println("Server id must be 1, 2 or 3");
+			System.exit(1);
+		}
+		
 		int controlPort = BASE_CONTROL_PORT + serverId - 1;
 		String serverIp = InetAddress.getLocalHost().getHostAddress();
 		
@@ -29,9 +33,9 @@ public class Server {
 		
 		logger.info("Starting server " + serverId + " on " + serverIp + ":" + controlPort);
 		
-		List<SensorVariable> variables = createVariables(serverId);
+		List<SensorSource> sources = createSources(serverId);
 		
-		BroadcastSender sender = new BroadcastSender(state, variables);
+		BroadcastSender sender = new BroadcastSender(state, sources);
 		ControlReceiver receiver = new ControlReceiver(state);
 		
 		sender.setDaemon(false);
@@ -43,29 +47,27 @@ public class Server {
 		logger.info("Server " + serverId + " running. Press Ctrl+C to stop.");
 	}
 	
-	private static List<SensorVariable> createVariables(int serverId) {
-		List<SensorVariable> variables = new ArrayList<>();
-		
+	private static List<SensorSource> createSources(int serverId) {
+		List<SensorSource> sources = new ArrayList<>();
+
 		switch (serverId) {
 			case 1:
-				variables.add(new SensorVariable("temperatura", 20.0 + Math.random() * 15, "degC"));
-				variables.add(new SensorVariable("humedad", 40.0 + Math.random() * 40, "%"));
-				variables.add(new SensorVariable("presion", 1000.0 + Math.random() * 20, "hPa"));
+				sources.add(new SensorSource("temperatura", "degC", 20, 35));
+				sources.add(new SensorSource("humedad", "%", 40, 80));
+				sources.add(new SensorSource("presion", "hPa", 1000, 1020));
 				break;
 			case 2:
-				variables.add(new SensorVariable("NO2", 10.0 + Math.random() * 50,  "ug/m3"));
-				variables.add(new SensorVariable("SO2", 5.0 + Math.random() * 30,  "ug/m3"));
-				variables.add(new SensorVariable("PM10", 15.0 + Math.random() * 40,  "ug/m3"));
+				sources.add(new SensorSource("NO2", "ug/m3", 10, 60));
+				sources.add(new SensorSource("SO2", "ug/m3", 5, 35));
+				sources.add(new SensorSource("PM10", "ug/m3", 15, 55));
 				break;
 			case 3:
-				variables.add(new SensorVariable("O3", 60.0 + Math.random() * 40,  "ug/m3"));
-	            variables.add(new SensorVariable("CO", 0.1 + Math.random() * 0.5, "mg/m3"));
-	            variables.add(new SensorVariable("viento", 0.0 + Math.random() * 20,  "km/h"));
-	            break;
-			default:
-				logger.warning("Unknown server id: " + serverId);
+				sources.add(new SensorSource("O3", "ug/m3", 60, 100));
+				sources.add(new SensorSource("CO", "mg/m3", 0.1, 0.6));
+				sources.add(new SensorSource("viento", "km/h", 0, 20));
+				break;
 		}
-		
-		return variables;
+
+		return sources;
 	}
 }
