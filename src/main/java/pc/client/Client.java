@@ -11,6 +11,8 @@ import java.util.logging.Logger;
 import pc.common.model.ControlResponse;
 import pc.common.model.enums.ControlType;
 import pc.common.model.enums.EncodingType;
+import pc.common.serialization.XMLParserConfig;
+import pc.common.serialization.XMLParserType;
 
 public class Client {
 	
@@ -70,12 +72,18 @@ public class Client {
         System.out.println("2. Change frequency");
         System.out.println("3. Toggle active");
         System.out.println("4. Change units");
+        System.out.println("5. Change XML parser (current: " + XMLParserConfig.getType() + ")");
         System.out.println("0. Exit");
         System.out.println("Any other key. Cancel");
         System.out.print("Option: ");
 	}
 	
 	private static void handleInput(String input, ControlSender sender, Scanner scanner) {
+		if (input.equals("5")) {
+			changeXmlParser(scanner);
+			return;
+		}
+		
 		if (!input.matches("[1-4]")) {
 	        System.out.println("Cancelled.");
 	        return;
@@ -132,5 +140,18 @@ public class Client {
 		}
 		System.out.println("Invalid server ID. Cancelled.");
 		return -1;
+	}
+	
+	private static void changeXmlParser(Scanner scanner) {
+		System.out.print("XML parser (DOM/SAX): ");
+		String value = scanner.nextLine().trim().toUpperCase();
+		
+		try {
+			XMLParserConfig.setType(XMLParserType.valueOf(value));
+			System.out.println("XML parser changed to " + value);
+			
+		} catch (IllegalArgumentException e) {
+			System.out.println("Unknown parser: " + value + ". Cancelled.");
+		}
 	}
 }

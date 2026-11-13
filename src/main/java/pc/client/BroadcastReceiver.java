@@ -14,6 +14,8 @@ import pc.common.protocol.PacketParser;
 import pc.common.protocol.ProtocolHeader;
 import pc.common.serialization.MessageSerializer;
 import pc.common.serialization.SerializerFactory;
+import pc.common.serialization.XMLParserConfig;
+import pc.common.serialization.XMLParserType;
 import pc.common.storage.MessageStore;
 import pc.common.validation.XMLValidator;
 
@@ -77,10 +79,12 @@ public class BroadcastReceiver extends Thread {
 				}
 			}
 			
+			XMLParserType parserUsed = XMLParserConfig.getType();
+			
 			MessageSerializer serializer = SerializerFactory.getSerializer(header.getEncoding());
 			DistributionMessage msg = (DistributionMessage) serializer.deserialize(payload, DistributionMessage.class);
 			
-			display(format(msg, header.getEncoding()));
+			display(format(msg, header.getEncoding(), parserUsed));
 			
 		} catch (Exception e) {
 			logger.severe("Error handling broadcast packet: " + e.getMessage());
@@ -124,9 +128,11 @@ public class BroadcastReceiver extends Thread {
 		}
 	}
 	
-	private String format(DistributionMessage msg, EncodingType encoding) {
+	private String format(DistributionMessage msg, EncodingType encoding, XMLParserType parser) {
+		String label = encoding == EncodingType.XML ? "XML/" + parser : encoding.toString();
+		
 		StringBuilder sb = new StringBuilder();
-		sb.append("\n--- Server ").append(msg.getServerId()).append(" [").append(encoding).append("] ---");
+		sb.append("\n--- Server ").append(msg.getServerId()).append(" [").append(label).append("] ---");
 	    
 		for (SensorVariable v : msg.getVariables()) {
 	        sb.append("\n ").append(v);
