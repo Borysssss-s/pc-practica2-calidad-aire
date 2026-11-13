@@ -1,4 +1,4 @@
-package pc.common.serialization;
+package pc.common.serialization.xml;
 
 import java.io.StringReader;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package pc.common.serialization;
+package pc.common.serialization.xml;
 
 import java.io.StringWriter;
 import java.util.Map;
@@ -19,6 +19,7 @@ import pc.common.model.ControlResponse;
 import pc.common.model.DistributionMessage;
 import pc.common.model.Message;
 import pc.common.model.SensorVariable;
+import pc.common.serialization.MessageSerializer;
 
 public class XMLSerializer implements MessageSerializer {
 	

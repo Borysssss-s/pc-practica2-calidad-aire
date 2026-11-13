@@ -14,8 +14,8 @@ import pc.common.protocol.PacketParser;
 import pc.common.protocol.ProtocolHeader;
 import pc.common.serialization.MessageSerializer;
 import pc.common.serialization.SerializerFactory;
-import pc.common.serialization.XMLParserConfig;
-import pc.common.serialization.XMLParserType;
+import pc.common.serialization.xml.XMLParserConfig;
+import pc.common.serialization.xml.XMLParserType;
 import pc.common.storage.MessageStore;
 import pc.common.validation.XMLValidator;
 

@@ -1,4 +1,4 @@
-package pc.common.serialization;
+package pc.common.serialization.xml;
 
 import pc.common.model.Message;
 

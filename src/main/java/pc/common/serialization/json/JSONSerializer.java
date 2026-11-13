@@ -1,4 +1,4 @@
-package pc.common.serialization;
+package pc.common.serialization.json;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -12,6 +12,7 @@ import pc.common.model.ControlMessage;
 import pc.common.model.ControlResponse;
 import pc.common.model.DistributionMessage;
 import pc.common.model.Message;
+import pc.common.serialization.MessageSerializer;
 
 public class JSONSerializer implements MessageSerializer {
 	

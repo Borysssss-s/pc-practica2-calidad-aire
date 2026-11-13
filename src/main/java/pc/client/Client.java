@@ -11,8 +11,8 @@ import java.util.logging.Logger;
 import pc.common.model.ControlResponse;
 import pc.common.model.enums.ControlType;
 import pc.common.model.enums.EncodingType;
-import pc.common.serialization.XMLParserConfig;
-import pc.common.serialization.XMLParserType;
+import pc.common.serialization.xml.XMLParserConfig;
+import pc.common.serialization.xml.XMLParserType;
 
 public class Client {
 	

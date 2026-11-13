@@ -1,6 +1,8 @@
 package pc.common.serialization;
 
 import pc.common.model.enums.EncodingType;
+import pc.common.serialization.json.JSONSerializer;
+import pc.common.serialization.xml.XMLSerializer;
 
 public class SerializerFactory {
 	

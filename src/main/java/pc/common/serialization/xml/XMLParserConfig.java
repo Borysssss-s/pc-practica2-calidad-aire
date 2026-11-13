@@ -1,4 +1,4 @@
-package pc.common.serialization;
+package pc.common.serialization.xml;
 
 public final class XMLParserConfig {
 	

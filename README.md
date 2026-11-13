@@ -112,18 +112,19 @@ El PID del proceso distingue los ficheros de clientes simultáneos.
 ```
 src/main/java/pc/
   common/
-    model/          Message, DistributionMessage, ControlMessage, ControlResponse, SensorVariable
-    model/enums/    MessageType, EncodingType, ControlType
-    protocol/       ProtocolHeader, PacketBuilder, PacketParser
-    serialization/  MessageSerializer, XMLSerializer, JSONSerializer, SerializerFactory,
-                    XMLParser, DOMXMLParser, SAXXMLParser, SAXMessageHandler,
-                    XMLParserType, XMLParserConfig
-    validation/     XMLValidator
-    storage/        MessageStore
-  server/           Server, ServerState, BroadcastSender, ControlReceiver, SensorSource, Unit
-  client/           Client, BroadcastReceiver, ControlSender
+    model/               Message, DistributionMessage, ControlMessage, ControlResponse, SensorVariable
+    model/enums/         MessageType, EncodingType, ControlType
+    protocol/            ProtocolHeader, PacketBuilder, PacketParser
+    serialization/       MessageSerializer, SerializerFactory
+    serialization/xml/   XMLSerializer, XMLParser, DOMXMLParser, SAXXMLParser,
+                         SAXMessageHandler, XMLParserType, XMLParserConfig
+    serialization/json/  JSONSerializer
+    validation/          XMLValidator
+    storage/             MessageStore
+  server/                Server, ServerState, BroadcastSender, ControlReceiver, SensorSource, Unit
+  client/                Client, BroadcastReceiver, ControlSender
 src/main/resources/
-  schemas/          distribution.xsd, control.xsd, response.xsd
+  schemas/               distribution.xsd, control.xsd, response.xsd
 ```
 
 ## Requisitos
