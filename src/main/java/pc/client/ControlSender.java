@@ -31,22 +31,23 @@ public class ControlSender {
 	private static final Logger logger = Logger.getLogger(ControlSender.class.getName());
 	
 	private final String clientIp;
-	private final int clientPort;
 	private final EncodingType encoding;
 	private final XMLValidator validator;
 	
-	public ControlSender(String clientIp, int clientPort, EncodingType encoding) throws SAXException {
+	private final String clientId;
+	
+	public ControlSender(String clientIp, EncodingType encoding, String clientId) throws SAXException {
 		this.clientIp = clientIp;
-		this.clientPort = clientPort;
 		this.encoding = encoding;
 		this.validator = new XMLValidator();
+		this.clientId = clientId;
 	}
 	
 	public ControlResponse send(String serverIp, int serverPort, int serverId, ControlType controlType, Map<String, String> parameters) {
-		try (DatagramSocket socket = new DatagramSocket(clientPort)) {
+		try (DatagramSocket socket = new DatagramSocket()) {
 			socket.setSoTimeout(TIMEOUT_MS);
 			
-			ControlMessage msg = new ControlMessage(serverId, encoding, controlType, clientIp, clientPort);
+			ControlMessage msg = new ControlMessage(serverId, encoding, controlType, clientIp, socket.getLocalPort());
 			parameters.forEach(msg::addParameter);
 			
 			MessageSerializer serializer = SerializerFactory.getSerializer(encoding);
@@ -67,7 +68,7 @@ public class ControlSender {
 			ProtocolHeader replyHeader = parser.getHeader();
 			String replyPayload = parser.getPayload();
 			
-			MessageStore.save("client_resp_srv" + serverId, replyPayload, replyHeader.getEncoding());
+			MessageStore.save("client" + clientId + "_resp_srv" + serverId, replyPayload, replyHeader.getEncoding());
 			
 			if (replyHeader.getEncoding() == EncodingType.XML && !validator.validateResponse(replyPayload)) {
 				logger.warning("Control response XML validation failed");

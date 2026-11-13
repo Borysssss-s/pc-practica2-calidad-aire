@@ -1,5 +1,6 @@
 package pc.client;
 
+import java.lang.management.ManagementFactory;
 import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.Locale;
@@ -14,20 +15,22 @@ import pc.common.model.enums.EncodingType;
 public class Client {
 	
 	private static final int BASE_CONTROL_PORT = 9877;
-	private static final int CLIENT_PORT = 9999;
 	
 	private static final Logger logger = Logger.getLogger(Client.class.getName());
 	
 	public static void main(String[] args) throws Exception {
 		Locale.setDefault(Locale.ENGLISH);
 		
+		String clientId = ManagementFactory.getRuntimeMXBean().getName().split("@")[0];
+		logger.info("Client id: " + clientId);
+		
 		String clientIp = InetAddress.getLocalHost().getHostAddress();
 		
-		BroadcastReceiver receiver = new BroadcastReceiver();
+		BroadcastReceiver receiver = new BroadcastReceiver(clientId);
 		receiver.setDaemon(true);
 		receiver.start();
 		
-		ControlSender sender = new ControlSender(clientIp, CLIENT_PORT, EncodingType.XML);
+		ControlSender sender = new ControlSender(clientIp, EncodingType.XML, clientId);
 		Scanner scanner = new Scanner(System.in);
 		
 		System.out.println("Receiving data. Press Enter to open the control menu.");
@@ -107,7 +110,7 @@ public class Client {
 				type = ControlType.CHANGE_UNITS;
 				System.out.print("Variable name: ");
 				params.put("variable", scanner.nextLine().trim());
-				System.out.print("New unit: ");
+				System.out.print("New unit (degC, degF, K, hPa, kPa, mmHg, ug/m3, mg/m3, km/h, m/s, kn): ");
 				params.put("unit", scanner.nextLine().trim());
 				break;
 		}

@@ -2,6 +2,7 @@ package pc.client;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.InetSocketAddress;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.logging.Logger;
@@ -27,19 +28,25 @@ public class BroadcastReceiver extends Thread {
 	
 	private final XMLValidator validator;
 	
+	private final String clientId;
+	
 	private final Object displayLock = new Object();
 	private final Deque<String> pending = new ArrayDeque<>();
 	private int dropped = 0;
 	private boolean paused = false;
 	
-	public BroadcastReceiver() throws Exception {
+	public BroadcastReceiver(String clientId) throws Exception {
+		this.clientId = clientId;
 		this.validator = new XMLValidator();
 	}
 	
 	@Override
 	public void run() {
-		try (DatagramSocket socket = new DatagramSocket(BROADCAST_PORT)) {
+		try (DatagramSocket socket = new DatagramSocket(null)) {
+			socket.setReuseAddress(true);
 			socket.setBroadcast(true);
+			socket.bind(new InetSocketAddress(BROADCAST_PORT));
+			
 			logger.info("[Client] Listening for broadcast on port " + BROADCAST_PORT);
 			
 			while (!Thread.interrupted()) {
@@ -61,7 +68,7 @@ public class BroadcastReceiver extends Thread {
 			ProtocolHeader header = parser.getHeader();
 			String payload = parser.getPayload();
 			
-			MessageStore.save("client_srv" + header.getServerId(), payload , header.getEncoding());
+			MessageStore.save("client" + clientId + "_srv" + header.getServerId(), payload, header.getEncoding());
 			
 			if (header.getEncoding() == EncodingType.XML) {
 				if (!validator.validateDistribution(payload)) {
