@@ -76,6 +76,7 @@ public class XMLSerializer implements MessageSerializer {
 		doc.appendChild(root);
 		
 		addElement(doc, root, "serverId", 	 String.valueOf(msg.getServerId()));
+		addElement(doc, root, "requestId",   msg.getRequestId());
 		addElement(doc, root, "clientIp",	 msg.getClientIp());
 		addElement(doc, root, "clientPort",  String.valueOf(msg.getClientPort()));
 		addElement(doc, root, "timestamp",	 String.valueOf(msg.getTimestamp()));
@@ -155,6 +156,8 @@ public class XMLSerializer implements MessageSerializer {
 		
 		ControlMessage msg = new ControlMessage(serverId, EncodingType.XML, controlType, clientIp, clientPort);
 		msg.setTimestamp(timestamp);
+		
+		msg.setRequestId(getText(doc, "requestId"));
 		
 		NodeList parameters = doc.getElementsByTagName("parameter");
 		for (int i = 0; i < parameters.getLength(); i++) {

@@ -2,7 +2,10 @@ package pc.server;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.logging.Logger;
 
 import pc.common.model.ControlMessage;
@@ -19,8 +22,18 @@ import pc.common.validation.XMLValidator;
 public class ControlReceiver extends Thread {
 	
 	private static final int BUFFER_SIZE = 4096;
-	
+	private static final int CACHE_SIZE = 100;
+	private static final double DROP_RATE = Double.parseDouble(System.getProperty("pc.dropRate", "0"));
 	private static final Logger logger = Logger.getLogger(ControlReceiver.class.getName());
+	private final Random random = new Random();
+	
+	private final Map<String, ControlResponse> responseCache = new LinkedHashMap<String, ControlResponse>() {
+		
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, ControlResponse> eldest) {
+			return size() > CACHE_SIZE;
+		}
+	};
 	
 	private final ServerState state;
 	private final List<SensorSource> sources;
@@ -52,6 +65,11 @@ public class ControlReceiver extends Thread {
 	
 	private void handlePacket(DatagramSocket socket, DatagramPacket packet) {
 		try {
+			if (simulateLoss()) {
+				logger.warning("[Server " + state.getServerId() + "] Simulated loss of incoming control");
+				return;
+			}
+			
 			PacketParser parser = PacketParser.parse(packet.getData(), packet.getLength());
 			
 			ProtocolHeader header = parser.getHeader();
@@ -72,7 +90,24 @@ public class ControlReceiver extends Thread {
 			
 			logger.info("[Server " + state.getServerId() + "] Control received: " + msg);
 			
-			ControlResponse response = processControl(msg);
+			ControlResponse response = responseCache.get(msg.getRequestId());
+			
+			if (response != null) {
+				logger.info("[Server " + state.getServerId() + "] Duplicate control, resending cached response");
+			
+			} else {
+				response = processControl(msg);
+				
+				if (msg.getRequestId() != null) {
+					responseCache.put(msg.getRequestId(), response);
+				}
+			}
+			
+			if (simulateLoss()) {
+				logger.warning("[Server " + state.getServerId() + "] Simulated loss of response");
+				return;
+			}
+			
 			sendResponse(socket, packet, response);
 			
 		} catch (Exception e) {
@@ -151,4 +186,7 @@ public class ControlReceiver extends Thread {
 		return null;
 	}
 	
+	private boolean simulateLoss() {
+		return DROP_RATE > 0 && random.nextDouble() < DROP_RATE;
+	}
 }

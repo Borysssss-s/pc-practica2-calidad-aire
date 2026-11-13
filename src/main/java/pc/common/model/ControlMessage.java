@@ -3,6 +3,7 @@ package pc.common.model;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import pc.common.model.enums.ControlType;
 import pc.common.model.enums.EncodingType;
@@ -15,6 +16,8 @@ public class ControlMessage extends Message {
 	private String clientIp;
 	private int clientPort;
 	
+	private String requestId;
+	
 	public ControlMessage(int serverId, EncodingType encoding, ControlType controlType, String clientIp, int clientPort) {
 		super(MessageType.CTRL, serverId, encoding);
 		
@@ -22,6 +25,8 @@ public class ControlMessage extends Message {
 		this.parameters = new HashMap<>();
 		this.clientIp = clientIp;
 		this.clientPort = clientPort;
+		
+		this.requestId = UUID.randomUUID().toString();
 	}
 
 	public ControlType getControlType() {
@@ -60,8 +65,16 @@ public class ControlMessage extends Message {
 		this.parameters.put(key, value);
 	}
 	
+	public String getRequestId() {
+		return requestId;
+	}
+
+	public void setRequestId(String requestId) {
+		this.requestId = requestId;
+	}
+
 	@Override
 	public String toString() {
-		return "ControlMessage [" + controlType + "] from " + clientIp + ":" + clientPort + " params=" + parameters;
+		return "ControlMessage [" + controlType + "] id=" + requestId.substring(0, 8) +  " from " + clientIp + ":" + clientPort + " params=" + parameters;
 	}
 }
