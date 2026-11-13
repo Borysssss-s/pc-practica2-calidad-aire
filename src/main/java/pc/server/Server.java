@@ -36,7 +36,8 @@ public class Server {
 		List<SensorSource> sources = createSources(serverId);
 		
 		BroadcastSender sender = new BroadcastSender(state, sources);
-		ControlReceiver receiver = new ControlReceiver(state);
+		
+		ControlReceiver receiver = new ControlReceiver(state, sources);
 		
 		sender.setDaemon(false);
 		receiver.setDaemon(false);
@@ -52,19 +53,19 @@ public class Server {
 
 		switch (serverId) {
 			case 1:
-				sources.add(new SensorSource("temperatura", "degC", 20, 35));
-				sources.add(new SensorSource("humedad", "%", 40, 80));
-				sources.add(new SensorSource("presion", "hPa", 1000, 1020));
+				sources.add(new SensorSource("temperatura", Unit.DEG_C, 20, 35));
+				sources.add(new SensorSource("humedad", Unit.PERCENT, 40, 80));
+				sources.add(new SensorSource("presion", Unit.HPA, 1000, 1020));
 				break;
 			case 2:
-				sources.add(new SensorSource("NO2", "ug/m3", 10, 60));
-				sources.add(new SensorSource("SO2", "ug/m3", 5, 35));
-				sources.add(new SensorSource("PM10", "ug/m3", 15, 55));
+				sources.add(new SensorSource("NO2", Unit.UG_M3, 10, 60));
+				sources.add(new SensorSource("SO2", Unit.UG_M3, 5, 35));
+				sources.add(new SensorSource("PM10", Unit.UG_M3, 15, 55));
 				break;
 			case 3:
-				sources.add(new SensorSource("O3", "ug/m3", 60, 100));
-				sources.add(new SensorSource("CO", "mg/m3", 0.1, 0.6));
-				sources.add(new SensorSource("viento", "km/h", 0, 20));
+				sources.add(new SensorSource("O3", Unit.UG_M3, 60, 100));
+				sources.add(new SensorSource("CO", Unit.MG_M3, 0.1, 0.6));
+				sources.add(new SensorSource("viento", Unit.KM_H, 0, 20));
 				break;
 		}
 

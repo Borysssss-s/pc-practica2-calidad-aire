@@ -2,6 +2,7 @@ package pc.server;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.util.List;
 import java.util.logging.Logger;
 
 import pc.common.model.ControlMessage;
@@ -22,10 +23,12 @@ public class ControlReceiver extends Thread {
 	private static final Logger logger = Logger.getLogger(ControlReceiver.class.getName());
 	
 	private final ServerState state;
+	private final List<SensorSource> sources;
 	private final XMLValidator validator;
 	
-	public ControlReceiver(ServerState state) throws Exception {
+	public ControlReceiver(ServerState state, List<SensorSource> sources) throws Exception {
 		this.state = state;
+		this.sources = sources;
 		this.validator = new XMLValidator();
 	}
 	
@@ -98,7 +101,7 @@ public class ControlReceiver extends Thread {
 					boolean nowActive = state.toggleActive();
 					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Server active: " + nowActive);
 				case CHANGE_UNITS:
-					return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Units change requested");
+					return changeUnits(msg);
 				default:
 					return new ControlResponse(state.getServerId(), state.getEncoding(), false, "Unknown control type");
 					
@@ -121,4 +124,31 @@ public class ControlReceiver extends Thread {
 		
 		logger.info("[Server " + state.getServerId() + "] Response sent: " + response);
 	}
+	
+	private ControlResponse changeUnits(ControlMessage msg) {
+		String variable = msg.getParameters().get("variable");
+		String unitSymbol = msg.getParameters().get("unit");
+		
+		SensorSource source = findSource(variable);
+		if (source == null) {
+			return new ControlResponse(state.getServerId(), state.getEncoding(), false, "Unknown variable: " + variable);
+		}
+		
+		Unit oldUnit = source.getCurrentUnit();
+		Unit newUnit = Unit.fromSymbol(unitSymbol);
+		source.setUnit(newUnit);
+		
+		return new ControlResponse(state.getServerId(), state.getEncoding(), true, "Unit of " + source.getName() + " changed from " + oldUnit.getSymbol() + " to " + newUnit.getSymbol());
+	}
+	
+	private SensorSource findSource(String name) {
+		for (SensorSource source : sources) {
+			if (source.getName().equalsIgnoreCase(name)) {
+				return source;
+			}
+		}
+		
+		return null;
+	}
+	
 }
