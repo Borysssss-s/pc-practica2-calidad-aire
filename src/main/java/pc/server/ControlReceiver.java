@@ -83,6 +83,7 @@ public class ControlReceiver extends Thread {
 					sendResponse(socket, packet, new ControlResponse(state.getServerId(), state.getEncoding(), false, "Invalid control message: XML validation failed"));
 					return;
 				}
+				logger.info("[Server " + state.getServerId() + "] Control XML message validated successfully");
 			}
 			
 			MessageSerializer serializer = SerializerFactory.getSerializer(header.getEncoding());

@@ -71,9 +71,12 @@ public class ControlSender {
 
 			MessageStore.save("client" + clientId + "_resp_srv" + serverId, replyPayload, replyHeader.getEncoding());
 
-			if (replyHeader.getEncoding() == EncodingType.XML && !validator.validateResponse(replyPayload)) {
-				logger.warning("Control response XML validation failed");
-				return new ControlResponse(serverId, encoding, false, "Invalid response: XML validation failed");
+			if (replyHeader.getEncoding() == EncodingType.XML) {
+				if (!validator.validateResponse(replyPayload)) {
+					logger.warning("Control response XML validation failed");
+					return new ControlResponse(serverId, encoding, false, "Invalid response: XML validation failed");
+				}
+				logger.info("[Client] Response XML message validated successfully");
 			}
 
 			MessageSerializer respSerial = SerializerFactory.getSerializer(replyHeader.getEncoding());

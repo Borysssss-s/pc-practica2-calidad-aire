@@ -11,7 +11,7 @@ import pc.common.model.enums.EncodingType;
 
 public class MessageStore {
 	
-	private static final Path DATA_DIR = Paths.get("data");
+	private static final Path DATA_DIR = Paths.get("logs");
 	private static final Logger logger = Logger.getLogger(MessageStore.class.getName());
 	
 	private MessageStore() { }

@@ -100,7 +100,7 @@ public class BroadcastReceiver extends Thread {
 	public void resumeDisplay() {
 		synchronized(displayLock) {
 			if (dropped > 0) {
-			    System.out.println("\n--- " + dropped + " older frames not shown (saved in data/) ---");
+			    System.out.println("\n--- " + dropped + " older frames not shown (saved in logs/) ---");
 			    dropped = 0;
 			}
 			
@@ -129,7 +129,7 @@ public class BroadcastReceiver extends Thread {
 	}
 	
 	private String format(DistributionMessage msg, EncodingType encoding, XMLParserType parser) {
-		String label = encoding == EncodingType.XML ? "XML/" + parser : encoding.toString();
+		String label = encoding == EncodingType.XML ? "XML/" + parser + ", validated OK" : encoding.toString();
 		
 		StringBuilder sb = new StringBuilder();
 		sb.append("\n--- Server ").append(msg.getServerId()).append(" [").append(label).append("] ---");
