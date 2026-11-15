@@ -19,8 +19,28 @@ import pc.common.model.SensorVariable;
 import pc.common.model.enums.ControlType;
 import pc.common.model.enums.EncodingType;
 
+/**
+ * Analizador de mensajes XML basado en DOM.
+ * <p>
+ * Carga el documento completo en memoria como un árbol y lo recorre buscando
+ * los elementos por su nombre. Es más cómodo de programar que SAX, a cambio de
+ * un mayor uso de memoria, irrelevante para mensajes del tamaño de los de este
+ * protocolo.
+ * <p>
+ * No guarda estado entre llamadas, por lo que una misma instancia puede usarse
+ * desde varios hilos.
+ */
 public class DOMXMLParser implements XMLParser {
 	
+	/**
+	 * Analiza un mensaje XML y lo reconstruye como la clase indicada.
+	 *
+	 * @param xml  mensaje XML recibido
+	 * @param type clase concreta del mensaje esperado
+	 * @return mensaje reconstruido
+	 * @throws Exception si el XML no está bien formado o le faltan elementos
+	 * @throws IllegalArgumentException si el tipo de mensaje no es conocido
+	 */
 	@Override
 	public Message parse(String xml, Class<? extends Message> type) throws Exception {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -41,6 +61,12 @@ public class DOMXMLParser implements XMLParser {
 		throw new IllegalArgumentException("Message type unknown: " + type);
 	}
 	
+	/**
+	 * Reconstruye una trama de distribución, con una variable por cada elemento {@code variable}.
+	 *
+	 * @param doc documento DOM del mensaje
+	 * @return trama de distribución
+	 */
 	private DistributionMessage parseDistribution(Document doc) {
 		int serverId = Integer.parseInt(getText(doc, "serverId"));
 		String serverIp = getText(doc, "serverIp");
@@ -62,6 +88,13 @@ public class DOMXMLParser implements XMLParser {
 		return msg;
 	}
 	
+	/**
+	 * Reconstruye un mensaje de control, conservando su {@code requestId} original
+	 * en lugar del que genera el constructor.
+	 *
+	 * @param doc documento DOM del mensaje
+	 * @return mensaje de control
+	 */
 	private ControlMessage parseControl(Document doc) {
 		int serverId = Integer.parseInt(getText(doc, "serverId"));
 		String clientIp = getText(doc, "clientIp");
@@ -84,6 +117,12 @@ public class DOMXMLParser implements XMLParser {
 		return msg;
 	}
 	
+	/**
+	 * Reconstruye una respuesta de control.
+	 *
+	 * @param doc documento DOM del mensaje
+	 * @return respuesta de control
+	 */
 	private ControlResponse parseResponse(Document doc) {
 		int serverId = Integer.parseInt(getText(doc, "serverId"));
 		long timestamp = Long.parseLong(getText(doc, "timestamp"));
@@ -96,6 +135,13 @@ public class DOMXMLParser implements XMLParser {
 		return msg;
 	}
 	
+	/**
+	 * Devuelve el texto del primer elemento del documento con el nombre indicado.
+	 *
+	 * @param doc documento DOM
+	 * @param tag nombre del elemento
+	 * @return contenido de texto del elemento
+	 */
 	private String getText(Document doc, String tag) {
 		return doc.getElementsByTagName(tag).item(0).getTextContent();
 	}

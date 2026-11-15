@@ -6,11 +6,31 @@ import java.util.List;
 import java.util.Locale;
 import java.util.logging.Logger;
 
+/**
+ * Punto de entrada del servidor.
+ * <p>
+ * Crea el estado y los sensores del servidor indicado y arranca sus dos hilos:
+ * {@link BroadcastSender}, que difunde las tramas periódicamente, y
+ * {@link ControlReceiver}, que atiende los mensajes de control. Cada servidor
+ * tiene un conjunto distinto de variables.
+ */
 public class Server {
 	
+	/** Puerto de control del servidor 1; el del servidor N es esta base más N - 1. */
 	private static final int BASE_CONTROL_PORT = 9877;
+	
 	private static final Logger logger = Logger.getLogger(Server.class.getName());
 	
+	/**
+	 * Inicia el servidor indicado.
+	 * <p>
+	 * El proceso termina con error si no se indica el identificador o no está
+	 * entre 1 y 3. Los hilos no son demonio, así que el servidor sigue en marcha
+	 * después de que termine este método.
+	 *
+	 * @param args {@code args[0]}: identificador del servidor (1, 2 o 3)
+	 * @throws Exception si no se puede obtener la dirección local o cargar los esquemas XSD
+	 */
 	public static void main(String[] args) throws Exception {
 		Locale.setDefault(Locale.ENGLISH);
 		
@@ -48,6 +68,12 @@ public class Server {
 		logger.info("Server " + serverId + " running. Press Ctrl+C to stop.");
 	}
 	
+	/**
+	 * Crea los sensores de un servidor, con su unidad inicial y su rango de valores.
+	 *
+	 * @param serverId identificador del servidor (1, 2 o 3)
+	 * @return sensores del servidor
+	 */
 	private static List<SensorSource> createSources(int serverId) {
 		List<SensorSource> sources = new ArrayList<>();
 

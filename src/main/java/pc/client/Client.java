@@ -14,12 +14,35 @@ import pc.common.model.enums.EncodingType;
 import pc.common.serialization.xml.XMLParserConfig;
 import pc.common.serialization.xml.XMLParserType;
 
+/**
+ * Punto de entrada del cliente.
+ * <p>
+ * Arranca un {@link BroadcastReceiver} en segundo plano para recibir y mostrar las
+ * tramas de los servidores, y atiende en el hilo principal el menú de control con
+ * el que el usuario envía mensajes de control a un servidor concreto.
+ * <p>
+ * Las tramas se muestran continuamente; al pulsar Enter se abre el menú y la
+ * visualización se pausa hasta que termina la operación.
+ */
 public class Client {
 	
+	/** Puerto de control del servidor 1; el del servidor N es esta base más N - 1. */
 	private static final int BASE_CONTROL_PORT = 9877;
 	
 	private static final Logger logger = Logger.getLogger(Client.class.getName());
 	
+	/**
+	 * Inicia el cliente: obtiene su identificador, arranca el receptor de tramas
+	 * y ejecuta el bucle del menú de control hasta que el usuario elige salir.
+	 * <p>
+	 * El identificador es el PID del proceso, que distingue los ficheros de traza
+	 * cuando hay varios clientes en el mismo equipo. La visualización se reanuda en
+	 * un bloque {@code finally} para que no quede pausada si una operación falla,
+	 * salvo al salir, para no volcar tramas después del cierre.
+	 *
+	 * @param args no se utilizan
+	 * @throws Exception si no se puede obtener la dirección local o cargar los esquemas XSD
+	 */
 	public static void main(String[] args) throws Exception {
 		Locale.setDefault(Locale.ENGLISH);
 		
@@ -66,6 +89,9 @@ public class Client {
 		scanner.close();
 	}
 	
+	/**
+	 * Muestra las opciones del menú de control, incluido el parser XML en uso.
+	 */
 	private static void printMenu() {
 		System.out.println("\n=== CONTROL MENU ===");
         System.out.println("1. Change encoding (XML/JSON)");
@@ -78,6 +104,17 @@ public class Client {
         System.out.print("Option: ");
 	}
 	
+	/**
+	 * Procesa la opción elegida en el menú.
+	 * <p>
+	 * La opción 5 es un ajuste local del cliente y no envía nada por la red. Las
+	 * opciones 1 a 4 piden el servidor de destino y los parámetros del control,
+	 * lo envían y muestran la respuesta. Cualquier otra entrada cancela la operación.
+	 *
+	 * @param input   opción introducida por el usuario
+	 * @param sender  emisor de los mensajes de control
+	 * @param scanner lector de la entrada estándar
+	 */
 	private static void handleInput(String input, ControlSender sender, Scanner scanner) {
 		if (input.equals("5")) {
 			changeXmlParser(scanner);
@@ -127,6 +164,12 @@ public class Client {
 		System.out.println("\nResponse: " + response);
 	}
 	
+	/**
+	 * Pide al usuario el identificador del servidor de destino.
+	 *
+	 * @param scanner lector de la entrada estándar
+	 * @return identificador entre 1 y 3, o -1 si la entrada no es válida
+	 */
 	private static int readServerId(Scanner scanner) {
 		System.out.print("Server ID (1-3): ");
 		
@@ -142,6 +185,12 @@ public class Client {
 		return -1;
 	}
 	
+	/**
+	 * Cambia el parser XML (DOM o SAX) con el que este cliente analiza los mensajes
+	 * recibidos. El cambio se aplica a partir del siguiente mensaje.
+	 *
+	 * @param scanner lector de la entrada estándar
+	 */
 	private static void changeXmlParser(Scanner scanner) {
 		System.out.print("XML parser (DOM/SAX): ");
 		String value = scanner.nextLine().trim().toUpperCase();

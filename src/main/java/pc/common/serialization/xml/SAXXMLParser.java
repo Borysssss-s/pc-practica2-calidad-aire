@@ -15,9 +15,27 @@ import pc.common.model.SensorVariable;
 import pc.common.model.enums.ControlType;
 import pc.common.model.enums.EncodingType;
 
+/**
+ * Analizador de mensajes XML basado en SAX.
+ * <p>
+ * Recorre el documento de forma secuencial sin cargarlo entero en memoria. Un
+ * {@link SAXMessageHandler} recoge los elementos durante el recorrido y, al
+ * terminar, esta clase construye el mensaje a partir de ellos.
+ * <p>
+ * Se crea un manejador nuevo en cada llamada y la clase no guarda estado, por
+ * lo que una misma instancia puede usarse desde varios hilos.
+ */
 public class SAXXMLParser implements XMLParser {
 	
-	
+	/**
+	 * Analiza un mensaje XML y lo reconstruye como la clase indicada.
+	 *
+	 * @param xml  mensaje XML recibido
+	 * @param type clase concreta del mensaje esperado
+	 * @return mensaje reconstruido
+	 * @throws Exception si el XML no está bien formado o le faltan elementos
+	 * @throws IllegalArgumentException si el tipo de mensaje no es conocido
+	 */
 	@Override
 	public Message parse(String xml, Class<? extends Message> type) throws Exception {
 		SAXMessageHandler handler = new SAXMessageHandler();
@@ -36,6 +54,13 @@ public class SAXXMLParser implements XMLParser {
 		throw new IllegalArgumentException("Message type unknown: " + type);
 	}
 	
+	/**
+	 * Construye una trama de distribución a partir de los elementos recogidos,
+	 * con una variable por cada elemento {@code variable}.
+	 *
+	 * @param h manejador con los elementos del mensaje
+	 * @return trama de distribución
+	 */
 	private DistributionMessage buildDistribution(SAXMessageHandler h) {
 		int serverId = Integer.parseInt(h.getField("serverId"));
 		String serverIp = h.getField("serverIp");
@@ -52,6 +77,13 @@ public class SAXXMLParser implements XMLParser {
 		return msg;
 	}
 	
+	/**
+	 * Construye un mensaje de control a partir de los elementos recogidos,
+	 * conservando su {@code requestId} original.
+	 *
+	 * @param h manejador con los elementos del mensaje
+	 * @return mensaje de control
+	 */
 	private ControlMessage buildControl(SAXMessageHandler h) {
 		int serverId = Integer.parseInt(h.getField("serverId"));
 		String clientIp = h.getField("clientIp");
@@ -70,6 +102,12 @@ public class SAXXMLParser implements XMLParser {
 		return msg;
 	}
 	
+	/**
+	 * Construye una respuesta de control a partir de los elementos recogidos.
+	 *
+	 * @param h manejador con los elementos del mensaje
+	 * @return respuesta de control
+	 */
 	private ControlResponse buildResponse(SAXMessageHandler h) {
 		int serverId = Integer.parseInt(h.getField("serverId"));
 		long timestamp = Long.parseLong(h.getField("timestamp"));

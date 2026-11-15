@@ -10,4 +10,10 @@ target/
 .DS_Store
 Thumbs.db
 # Datos generados en ejecucion
-data/
+logs/
+
+# Workspace de Eclipse
+.metadata/
+
+# Videos de la entrega
+*.mp4
